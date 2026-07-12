@@ -47,4 +47,6 @@
     <color name="md_theme_dark_surfaceVariant">#49454F</color>
     <color name="md_theme_dark_onSurfaceVariant">#CAC4D0</color>
     <color name="md_theme_dark_outline">#938F99</color>
+
+    <color name="app_bar_red">#C62828</color>
 </resources>
