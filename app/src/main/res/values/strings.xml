@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">FloatingIPS</string>
+
+    <string name="mode_apply">Aplicar parche</string>
+    <string name="mode_create">Crear parche</string>
+
+    <string name="format_bps">BPS</string>
+    <string name="format_ips">IPS</string>
+    <string name="format_ups">UPS</string>
+
+    <string name="select_rom">Seleccionar ROM</string>
+    <string name="select_patch">Seleccionar parche</string>
+    <string name="select_source">Seleccionar archivo origen</string>
+    <string name="select_target">Seleccionar archivo destino</string>
+
+    <string name="no_file_selected">Ningún archivo seleccionado</string>
+
+    <string name="action_apply">Aplicar y guardar como…</string>
+    <string name="action_create">Crear parche y guardar como…</string>
+
+    <string name="status_ready">Listo</string>
+    <string name="status_missing_files">Selecciona ambos archivos antes de continuar</string>
+    <string name="status_processing">Procesando…</string>
+    <string name="status_saved">Guardado correctamente</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="error_ups_create">Flips no implementa la creación de parches UPS</string>
 </resources>
