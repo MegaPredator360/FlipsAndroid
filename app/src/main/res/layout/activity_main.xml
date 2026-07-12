@@ -20,6 +20,29 @@
             android:background="@android:color/transparent"
             app:title="@string/app_name"
             app:titleTextColor="?attr/appBarTextColor" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSecondaryContainer"
+            app:tabBackground="@android:color/transparent"
+            app:tabIndicatorColor="?attr/colorSecondary"
+            app:tabMode="fixed"
+            app:tabRippleColor="@color/tab_ripple"
+            app:tabSelectedTextColor="?attr/colorSecondary"
+            app:tabTextColor="?attr/colorOnSecondaryContainer">
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mode_apply" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mode_create" />
+        </com.google.android.material.tabs.TabLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -47,35 +70,6 @@
                 style="@style/TextAppearance.Material3.LabelLarge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Modo" />
-
-            <RadioGroup
-                android:id="@+id/radio_group_mode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/rb_mode_apply"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/mode_apply" />
-
-                <RadioButton
-                    android:id="@+id/rb_mode_create"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="@string/mode_create" />
-            </RadioGroup>
-
-            <TextView
-                style="@style/TextAppearance.Material3.LabelLarge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:text="Formato" />
 
             <RadioGroup

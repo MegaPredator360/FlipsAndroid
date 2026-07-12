@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.tabs.TabLayout
 import com.megapredator360.floatingips.databinding.ActivityMainBinding
 import java.io.IOException
 
@@ -65,7 +66,11 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        binding.radioGroupMode.setOnCheckedChangeListener { _, _ -> onModeChanged() }
+        binding.tabLayoutMode.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = onModeChanged()
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
         binding.btnSelectFirst.setOnClickListener { pickFirst.launch(arrayOf("*/*")) }
         binding.btnSelectSecond.setOnClickListener { pickSecond.launch(arrayOf("*/*")) }
         binding.btnRun.setOnClickListener { runPatchOperation() }
@@ -74,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun currentMode(): Mode =
-        if (binding.rbModeApply.isChecked) Mode.APPLY else Mode.CREATE
+        if (binding.tabLayoutMode.selectedTabPosition == 0) Mode.APPLY else Mode.CREATE
 
     private fun currentFormat(): Format = when {
         binding.rbFormatIps.isChecked -> Format.IPS
@@ -110,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnRun.isEnabled = !busy
         binding.btnSelectFirst.isEnabled = !busy
         binding.btnSelectSecond.isEnabled = !busy
-        binding.radioGroupMode.isEnabled = !busy
+        binding.tabLayoutMode.isEnabled = !busy
         binding.radioGroupFormat.isEnabled = !busy
     }
 
