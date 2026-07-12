@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FloatingIPS</string>
+    <string name="app_name">Floating IPS</string>
 
     <string name="mode_apply">Aplicar parche</string>
     <string name="mode_create">Crear parche</string>
