@@ -3,8 +3,10 @@ package com.megapredator360.floatingips
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -23,12 +25,23 @@ class MainActivity : AppCompatActivity() {
 
     private var firstUri: Uri? = null
     private var secondUri: Uri? = null
-    private var pendingResult: ByteArray? = null
+    private var outputUri: Uri? = null
+    private var detectedApplyFormat: Format? = null
 
     private val pickFirst = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
+            if (currentMode() == Mode.APPLY && detectFormat(uri) != null) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.error_rom_is_patch_title)
+                    .setMessage(R.string.error_rom_is_patch_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+                return@registerForActivityResult
+            }
             firstUri = uri
             binding.tvFirstFile.text = displayName(uri)
+            binding.cardSelectFirst.isChecked = true
+            updateOutputCardEnabled()
         }
     }
 
@@ -36,21 +49,20 @@ class MainActivity : AppCompatActivity() {
         if (uri != null) {
             secondUri = uri
             binding.tvSecondFile.text = displayName(uri)
+            binding.cardSelectSecond.isChecked = true
+            if (currentMode() == Mode.APPLY) {
+                updateDetectedFormat(uri)
+            }
+            updateOutputCardEnabled()
         }
     }
 
-    private val saveResult = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        val data = pendingResult
-        if (uri != null && data != null) {
-            try {
-                contentResolver.openOutputStream(uri)?.use { it.write(data) }
-                    ?: throw IOException("No se pudo abrir el destino para escritura")
-                binding.tvStatus.text = getString(R.string.status_saved)
-            } catch (e: Exception) {
-                binding.tvStatus.text = getString(R.string.status_error, e.message)
-            }
+    private val pickOutputLocation = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) {
+            outputUri = uri
+            binding.tvOutputName.text = displayName(uri)
+            binding.cardOutputName.isChecked = true
         }
-        pendingResult = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,9 +83,21 @@ class MainActivity : AppCompatActivity() {
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
-        binding.btnSelectFirst.setOnClickListener { pickFirst.launch(arrayOf("*/*")) }
-        binding.btnSelectSecond.setOnClickListener { pickSecond.launch(arrayOf("*/*")) }
+        binding.cardSelectFirst.setOnClickListener { pickFirst.launch(arrayOf("*/*")) }
+        binding.cardSelectSecond.setOnClickListener { pickSecond.launch(arrayOf("*/*")) }
+        binding.cardOutputName.setOnClickListener { pickOutputLocation.launch(outputFileName(currentMode())) }
         binding.btnRun.setOnClickListener { runPatchOperation() }
+
+        binding.cardSelectFirst.setOnCheckedChangeListener { _, isChecked ->
+            binding.ivCheckFirst.visibility = if (isChecked) View.VISIBLE else View.INVISIBLE
+        }
+        binding.cardSelectSecond.setOnCheckedChangeListener { _, isChecked ->
+            binding.ivCheckSecond.visibility = if (isChecked) View.VISIBLE else View.INVISIBLE
+        }
+        binding.cardOutputName.setOnCheckedChangeListener { _, isChecked ->
+            binding.ivCheckOutput.visibility = if (isChecked) View.VISIBLE else View.INVISIBLE
+        }
+        binding.radioGroupFormat.setOnCheckedChangeListener { _, _ -> resetOutputSelection() }
 
         onModeChanged()
     }
@@ -81,23 +105,104 @@ class MainActivity : AppCompatActivity() {
     private fun currentMode(): Mode =
         if (binding.tabLayoutMode.selectedTabPosition == 0) Mode.APPLY else Mode.CREATE
 
-    private fun currentFormat(): Format = when {
+    private fun currentFormat(): Format = when (currentMode()) {
+        Mode.APPLY -> detectedApplyFormat
+            ?: throw IllegalStateException(getString(R.string.error_format_unknown))
+        Mode.CREATE -> selectedCreateFormat()
+    }
+
+    private fun selectedCreateFormat(): Format = when {
         binding.rbFormatIps.isChecked -> Format.IPS
         binding.rbFormatUps.isChecked -> Format.UPS
         else -> Format.BPS
     }
 
+    private fun outputFileName(mode: Mode): String = when (mode) {
+        Mode.APPLY -> applyOutputFileName()
+        Mode.CREATE -> "patch.${selectedCreateFormat().extension}"
+    }
+
+    private fun applyOutputFileName(): String {
+        val patchName = secondUri?.let { displayName(it) } ?: return "patched.bin"
+        val patchBaseName = patchName.substringBeforeLast('.', patchName)
+        val romExtension = firstUri?.let { displayName(it) }?.substringAfterLast('.', "")
+        return if (!romExtension.isNullOrEmpty()) "$patchBaseName.$romExtension" else patchBaseName
+    }
+
+    private fun resetOutputSelection() {
+        outputUri = null
+        binding.cardOutputName.isChecked = false
+        binding.tvOutputName.setText(R.string.no_output_selected)
+    }
+
+    private fun updateOutputCardEnabled() {
+        val enabled = firstUri != null && secondUri != null
+        binding.cardOutputName.isEnabled = enabled
+        binding.dividerOutput.isEnabled = enabled
+    }
+
+    private fun detectFormat(uri: Uri): Format? {
+        val header = ByteArray(5)
+        val bytesRead = contentResolver.openInputStream(uri)?.use { it.read(header) } ?: return null
+        if (bytesRead <= 0) return null
+        val signature = String(header, 0, bytesRead, Charsets.US_ASCII)
+        return when {
+            signature.startsWith("BPS1") -> Format.BPS
+            signature.startsWith("UPS1") -> Format.UPS
+            signature.startsWith("PATCH") -> Format.IPS
+            else -> null
+        }
+    }
+
+    private fun updateDetectedFormat(uri: Uri) {
+        val detected = detectFormat(uri)
+        detectedApplyFormat = detected
+        if (detected == null) {
+            secondUri = null
+            binding.tvSecondFile.setText(R.string.no_file_selected)
+            binding.cardSelectSecond.isChecked = false
+            updateOutputCardEnabled()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.error_invalid_patch_title)
+                .setMessage(R.string.error_invalid_patch_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    private fun showErrorDialog(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.error_generic_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun onModeChanged() {
         val isApply = currentMode() == Mode.APPLY
-        binding.btnSelectFirst.setText(if (isApply) R.string.select_rom else R.string.select_source)
-        binding.btnSelectSecond.setText(if (isApply) R.string.select_patch else R.string.select_target)
+        binding.tvSelectFirstLabel.setText(if (isApply) R.string.select_rom else R.string.select_source)
+        binding.tvSelectSecondLabel.setText(if (isApply) R.string.select_patch else R.string.select_target)
+        binding.ivSelectSecondIcon.setImageResource(if (isApply) R.drawable.ic_stamp else R.drawable.ic_file)
         binding.btnRun.setText(if (isApply) R.string.action_apply else R.string.action_create)
+
+        binding.tvFormatLabel.visibility = if (isApply) View.GONE else View.VISIBLE
+        binding.radioGroupFormat.visibility = if (isApply) View.GONE else View.VISIBLE
+        detectedApplyFormat = null
+
+        val cardFirstParams = binding.cardSelectFirst.layoutParams as ViewGroup.MarginLayoutParams
+        cardFirstParams.topMargin = resources.getDimensionPixelSize(
+            if (isApply) R.dimen.card_first_margin_compact else R.dimen.card_first_margin_default
+        )
+        binding.cardSelectFirst.layoutParams = cardFirstParams
 
         firstUri = null
         secondUri = null
         binding.tvFirstFile.setText(R.string.no_file_selected)
         binding.tvSecondFile.setText(R.string.no_file_selected)
-        binding.tvStatus.setText(R.string.status_ready)
+        binding.cardSelectFirst.isChecked = false
+        binding.cardSelectSecond.isChecked = false
+        resetOutputSelection()
+        updateOutputCardEnabled()
     }
 
     private fun displayName(uri: Uri): String {
@@ -113,8 +218,12 @@ class MainActivity : AppCompatActivity() {
     private fun setBusy(busy: Boolean) {
         binding.progressBar.visibility = if (busy) View.VISIBLE else View.GONE
         binding.btnRun.isEnabled = !busy
-        binding.btnSelectFirst.isEnabled = !busy
-        binding.btnSelectSecond.isEnabled = !busy
+        binding.cardSelectFirst.isEnabled = !busy
+        binding.dividerFirst.isEnabled = !busy
+        binding.cardSelectSecond.isEnabled = !busy
+        binding.dividerSecond.isEnabled = !busy
+        binding.cardOutputName.isEnabled = !busy && firstUri != null && secondUri != null
+        binding.dividerOutput.isEnabled = !busy && firstUri != null && secondUri != null
         binding.tabLayoutMode.isEnabled = !busy
         binding.radioGroupFormat.isEnabled = !busy
     }
@@ -123,15 +232,25 @@ class MainActivity : AppCompatActivity() {
         val a = firstUri
         val b = secondUri
         if (a == null || b == null) {
-            binding.tvStatus.setText(R.string.status_missing_files)
+            showErrorDialog(getString(R.string.status_missing_files))
+            return
+        }
+
+        val out = outputUri
+        if (out == null) {
+            showErrorDialog(getString(R.string.status_missing_output))
             return
         }
 
         val mode = currentMode()
-        val format = currentFormat()
+        val format = try {
+            currentFormat()
+        } catch (e: IllegalStateException) {
+            showErrorDialog(e.message ?: getString(R.string.error_format_unknown))
+            return
+        }
 
         setBusy(true)
-        binding.tvStatus.setText(R.string.status_processing)
 
         Thread {
             try {
@@ -151,20 +270,17 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
-                val suggestedName = when (mode) {
-                    Mode.APPLY -> "patched.bin"
-                    Mode.CREATE -> "patch.${format.extension}"
-                }
+                contentResolver.openOutputStream(out)?.use { it.write(result) }
+                    ?: throw IOException("No se pudo abrir el destino para escritura")
 
                 runOnUiThread {
                     setBusy(false)
-                    pendingResult = result
-                    saveResult.launch(suggestedName)
+                    Toast.makeText(this, R.string.status_saved, Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 runOnUiThread {
                     setBusy(false)
-                    binding.tvStatus.text = getString(R.string.status_error, e.message)
+                    showErrorDialog(getString(R.string.status_error, e.message))
                 }
             }
         }.start()

@@ -7,21 +7,30 @@
     <string name="format_bps">BPS</string>
     <string name="format_ips">IPS</string>
     <string name="format_ups">UPS</string>
+    <string name="format_label">Formato</string>
 
     <string name="select_rom">Seleccionar ROM</string>
-    <string name="select_patch">Seleccionar parche</string>
+    <string name="select_patch">Seleccionar Parche</string>
     <string name="select_source">Seleccionar archivo origen</string>
     <string name="select_target">Seleccionar archivo destino</string>
 
     <string name="no_file_selected">Ningún archivo seleccionado</string>
 
-    <string name="action_apply">Aplicar y guardar como…</string>
-    <string name="action_create">Crear parche y guardar como…</string>
+    <string name="output_name_label">Guardar Como</string>
+    <string name="no_output_selected">No se ha seleccionado la ubicación de guardado</string>
 
-    <string name="status_ready">Listo</string>
-    <string name="status_missing_files">Selecciona ambos archivos antes de continuar</string>
-    <string name="status_processing">Procesando…</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_create">Crear parche</string>
+
+    <string name="status_missing_files">Selecciona los archivos antes de continuar</string>
+    <string name="status_missing_output">Elige dónde guardar el archivo antes de continuar</string>
     <string name="status_saved">Guardado correctamente</string>
     <string name="status_error">Error: %1$s</string>
     <string name="error_ups_create">Flips no implementa la creación de parches UPS</string>
+    <string name="error_format_unknown">No se pudo detectar el formato del parche</string>
+    <string name="error_generic_title">Error</string>
+    <string name="error_invalid_patch_title">Archivo no válido</string>
+    <string name="error_invalid_patch_message">El archivo seleccionado no es un parche válido (BPS, IPS o UPS).</string>
+    <string name="error_rom_is_patch_title">Archivo incorrecto</string>
+    <string name="error_rom_is_patch_message">El archivo seleccionado es un parche (BPS, IPS o UPS), no un ROM. Selecciona el archivo original sin parchear.</string>
 </resources>
