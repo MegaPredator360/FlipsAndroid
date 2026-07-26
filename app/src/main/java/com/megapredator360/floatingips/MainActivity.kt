@@ -2,8 +2,9 @@ package com.megapredator360.floatingips
 
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.View
-import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -27,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     private var secondUri: Uri? = null
     private var outputUri: Uri? = null
     private var detectedApplyFormat: Format? = null
+    private var createFormat: Format = Format.BPS
 
     private val pickFirst = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -97,7 +99,18 @@ class MainActivity : AppCompatActivity() {
         binding.cardOutputName.setOnCheckedChangeListener { _, isChecked ->
             binding.ivCheckOutput.visibility = if (isChecked) View.VISIBLE else View.INVISIBLE
         }
-        binding.radioGroupFormat.setOnCheckedChangeListener { _, _ -> resetOutputSelection() }
+
+        val formatAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            Format.values().map { it.label }
+        )
+        binding.actvFormat.setAdapter(formatAdapter)
+        binding.actvFormat.setText(createFormat.label, false)
+        binding.actvFormat.setOnItemClickListener { _, _, position, _ ->
+            createFormat = Format.values()[position]
+            onCreateFormatChanged()
+        }
 
         onModeChanged()
     }
@@ -108,18 +121,12 @@ class MainActivity : AppCompatActivity() {
     private fun currentFormat(): Format = when (currentMode()) {
         Mode.APPLY -> detectedApplyFormat
             ?: throw IllegalStateException(getString(R.string.error_format_unknown))
-        Mode.CREATE -> selectedCreateFormat()
-    }
-
-    private fun selectedCreateFormat(): Format = when {
-        binding.rbFormatIps.isChecked -> Format.IPS
-        binding.rbFormatUps.isChecked -> Format.UPS
-        else -> Format.BPS
+        Mode.CREATE -> createFormat
     }
 
     private fun outputFileName(mode: Mode): String = when (mode) {
         Mode.APPLY -> applyOutputFileName()
-        Mode.CREATE -> "patch.${selectedCreateFormat().extension}"
+        Mode.CREATE -> createOutputFileName()
     }
 
     private fun applyOutputFileName(): String {
@@ -129,10 +136,36 @@ class MainActivity : AppCompatActivity() {
         return if (!romExtension.isNullOrEmpty()) "$patchBaseName.$romExtension" else patchBaseName
     }
 
+    private fun createOutputFileName(): String {
+        val targetName = secondUri?.let { displayName(it) } ?: return "patch.${createFormat.extension}"
+        val targetBaseName = targetName.substringBeforeLast('.', targetName)
+        return "$targetBaseName.${createFormat.extension}"
+    }
+
     private fun resetOutputSelection() {
         outputUri = null
         binding.cardOutputName.isChecked = false
         binding.tvOutputName.setText(R.string.no_output_selected)
+    }
+
+    private fun onCreateFormatChanged() {
+        val uri = outputUri ?: return
+        val newName = createOutputFileName()
+        if (displayName(uri) == newName) return
+
+        val renamedUri = try {
+            DocumentsContract.renameDocument(contentResolver, uri, newName)
+        } catch (e: Exception) {
+            null
+        }
+
+        if (renamedUri != null) {
+            outputUri = renamedUri
+            binding.tvOutputName.text = displayName(renamedUri)
+        } else {
+            resetOutputSelection()
+            showErrorDialog(getString(R.string.status_rename_failed))
+        }
     }
 
     private fun updateOutputCardEnabled() {
@@ -181,19 +214,13 @@ class MainActivity : AppCompatActivity() {
     private fun onModeChanged() {
         val isApply = currentMode() == Mode.APPLY
         binding.tvSelectFirstLabel.setText(if (isApply) R.string.select_rom else R.string.select_source)
+        binding.ivSelectFirstIcon.setImageResource(if (isApply) R.drawable.ic_file else R.drawable.ic_broom)
         binding.tvSelectSecondLabel.setText(if (isApply) R.string.select_patch else R.string.select_target)
-        binding.ivSelectSecondIcon.setImageResource(if (isApply) R.drawable.ic_stamp else R.drawable.ic_file)
+        binding.ivSelectSecondIcon.setImageResource(if (isApply) R.drawable.ic_stamp else R.drawable.ic_construction)
         binding.btnRun.setText(if (isApply) R.string.action_apply else R.string.action_create)
 
-        binding.tvFormatLabel.visibility = if (isApply) View.GONE else View.VISIBLE
-        binding.radioGroupFormat.visibility = if (isApply) View.GONE else View.VISIBLE
+        binding.tilFormat.visibility = if (isApply) View.GONE else View.VISIBLE
         detectedApplyFormat = null
-
-        val cardFirstParams = binding.cardSelectFirst.layoutParams as ViewGroup.MarginLayoutParams
-        cardFirstParams.topMargin = resources.getDimensionPixelSize(
-            if (isApply) R.dimen.card_first_margin_compact else R.dimen.card_first_margin_default
-        )
-        binding.cardSelectFirst.layoutParams = cardFirstParams
 
         firstUri = null
         secondUri = null
@@ -225,7 +252,7 @@ class MainActivity : AppCompatActivity() {
         binding.cardOutputName.isEnabled = !busy && firstUri != null && secondUri != null
         binding.dividerOutput.isEnabled = !busy && firstUri != null && secondUri != null
         binding.tabLayoutMode.isEnabled = !busy
-        binding.radioGroupFormat.isEnabled = !busy
+        binding.actvFormat.isEnabled = !busy
     }
 
     private fun runPatchOperation() {

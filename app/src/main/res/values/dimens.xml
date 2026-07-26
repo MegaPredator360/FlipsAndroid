@@ -1,4 +1,0 @@
-<resources>
-    <dimen name="card_first_margin_default">32dp</dimen>
-    <dimen name="card_first_margin_compact">0dp</dimen>
-</resources>
