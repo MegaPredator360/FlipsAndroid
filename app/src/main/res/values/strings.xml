@@ -1,34 +1,36 @@
 <resources>
     <string name="app_name">Floating IPS</string>
 
-    <string name="mode_apply">Aplicar parche</string>
-    <string name="mode_create">Crear parche</string>
+    <string name="mode_apply">Apply patch</string>
+    <string name="mode_create">Create patch</string>
 
-    <string name="format_label">Formato</string>
+    <string name="format_label">Format</string>
 
-    <string name="select_rom">Seleccionar ROM</string>
-    <string name="select_patch">Seleccionar Parche</string>
-    <string name="select_source">Seleccionar ROM Original</string>
-    <string name="select_target">Seleccionar ROM Modificado</string>
+    <string name="select_rom">Select ROM</string>
+    <string name="select_patch">Select Patch</string>
+    <string name="select_source">Select Original ROM</string>
+    <string name="select_target">Select Modified ROM</string>
 
-    <string name="no_file_selected">Ningún archivo seleccionado</string>
+    <string name="no_file_selected">No file selected</string>
 
-    <string name="output_name_label">Guardar Como</string>
-    <string name="no_output_selected">No se ha seleccionado la ubicación de guardado</string>
+    <string name="output_name_label">Save As</string>
+    <string name="no_output_selected">No save location selected</string>
 
-    <string name="action_apply">Aplicar</string>
-    <string name="action_create">Crear parche</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_create">Create patch</string>
 
-    <string name="status_missing_files">Selecciona los archivos antes de continuar</string>
-    <string name="status_missing_output">Elige dónde guardar el archivo antes de continuar</string>
-    <string name="status_rename_failed">No se pudo renombrar el archivo con el nuevo formato. Elige la ubicación de guardado nuevamente.</string>
-    <string name="status_saved">Guardado correctamente</string>
+    <string name="status_missing_files">Select the files before continuing</string>
+    <string name="status_missing_output">Choose where to save the file before continuing</string>
+    <string name="status_rename_failed">Couldn\'t rename the file with the new format. Choose the save location again.</string>
+    <string name="status_saved">Saved successfully</string>
     <string name="status_error">Error: %1$s</string>
-    <string name="error_ups_create">Flips no implementa la creación de parches UPS</string>
-    <string name="error_format_unknown">No se pudo detectar el formato del parche</string>
+    <string name="error_ups_create">Flips doesn\'t support creating UPS patches</string>
+    <string name="error_format_unknown">Couldn\'t detect the patch format</string>
     <string name="error_generic_title">Error</string>
-    <string name="error_invalid_patch_title">Archivo no válido</string>
-    <string name="error_invalid_patch_message">El archivo seleccionado no es un parche válido (BPS, IPS o UPS).</string>
-    <string name="error_rom_is_patch_title">Archivo incorrecto</string>
-    <string name="error_rom_is_patch_message">El archivo seleccionado es un parche (BPS, IPS o UPS), no un ROM. Selecciona el archivo original sin parchear.</string>
+    <string name="error_invalid_patch_title">Invalid file</string>
+    <string name="error_invalid_patch_message">The selected file isn\'t a valid patch (BPS, IPS, or UPS).</string>
+    <string name="error_rom_is_patch_title">Wrong file</string>
+    <string name="error_rom_is_patch_message">The selected file is a patch (BPS, IPS, or UPS), not a ROM. Select the original, unpatched file.</string>
+    <string name="error_cannot_open_output">Couldn\'t open the destination for writing</string>
+    <string name="error_cannot_read_file">Couldn\'t read %1$s</string>
 </resources>

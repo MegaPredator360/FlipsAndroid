@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 contentResolver.openOutputStream(out)?.use { it.write(result) }
-                    ?: throw IOException("No se pudo abrir el destino para escritura")
+                    ?: throw IOException(getString(R.string.error_cannot_open_output))
 
                 runOnUiThread {
                     setBusy(false)
@@ -319,6 +319,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun readBytes(uri: Uri): ByteArray {
         return contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IOException("No se pudo leer $uri")
+            ?: throw IOException(getString(R.string.error_cannot_read_file, uri))
     }
 }
