@@ -172,6 +172,8 @@ class MainActivity : AppCompatActivity() {
         val enabled = firstUri != null && secondUri != null
         binding.cardOutputName.isEnabled = enabled
         binding.dividerOutput.isEnabled = enabled
+        binding.tilFormat.isEnabled = enabled
+        binding.actvFormat.isEnabled = enabled
     }
 
     private fun detectFormat(uri: Uri): Format? {
@@ -249,10 +251,12 @@ class MainActivity : AppCompatActivity() {
         binding.dividerFirst.isEnabled = !busy
         binding.cardSelectSecond.isEnabled = !busy
         binding.dividerSecond.isEnabled = !busy
-        binding.cardOutputName.isEnabled = !busy && firstUri != null && secondUri != null
-        binding.dividerOutput.isEnabled = !busy && firstUri != null && secondUri != null
+        val outputEnabled = !busy && firstUri != null && secondUri != null
+        binding.cardOutputName.isEnabled = outputEnabled
+        binding.dividerOutput.isEnabled = outputEnabled
+        binding.tilFormat.isEnabled = outputEnabled
+        binding.actvFormat.isEnabled = outputEnabled
         binding.tabLayoutMode.isEnabled = !busy
-        binding.actvFormat.isEnabled = !busy
     }
 
     private fun runPatchOperation() {
